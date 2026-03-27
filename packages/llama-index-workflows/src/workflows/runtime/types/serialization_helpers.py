@@ -71,8 +71,12 @@ def _deserialize_exception(data: Any) -> Exception:
     exc_message = data["exception_message"]
     try:
         exc_cls = import_module_from_qualified_name(data["exception_type"])
+        if not (isinstance(exc_cls, type) and issubclass(exc_cls, BaseException)):
+            raise TypeError(
+                f"Deserialized type '{exc_cls}' is not an exception class"
+            )
         return exc_cls(exc_message)
-    except (ImportError, AttributeError, ValueError):
+    except (ImportError, AttributeError, ValueError, TypeError):
         return Exception(exc_message)
 
 
